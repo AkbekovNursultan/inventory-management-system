@@ -1,7 +1,7 @@
-package com.inventory.inventory.persistence;
+package com.inventory.inventory.repository;
 
-import com.inventory.inventory.domain.StockBalance;
-import com.inventory.inventory.domain.StockBalanceKey;
+import com.inventory.inventory.entity.StockBalance;
+import com.inventory.inventory.entity.StockBalanceKey;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

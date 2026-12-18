@@ -1,6 +1,6 @@
-package com.inventory.locations.persistence;
+package com.inventory.locations.repository;
 
-import com.inventory.locations.domain.StorageLocation;
+import com.inventory.locations.entity.StorageLocation;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

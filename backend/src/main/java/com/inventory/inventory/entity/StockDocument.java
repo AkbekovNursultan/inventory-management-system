@@ -1,7 +1,9 @@
-package com.inventory.inventory.domain;
+package com.inventory.inventory.entity;
 
-import com.inventory.identity.domain.UserAccount;
-import com.inventory.locations.domain.StorageLocation;
+import com.inventory.inventory.domain.DocumentType;
+import com.inventory.inventory.domain.DocumentStatus;
+import com.inventory.identity.entity.UserAccount;
+import com.inventory.locations.entity.StorageLocation;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

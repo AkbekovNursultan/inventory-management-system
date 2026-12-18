@@ -1,4 +1,4 @@
-package com.inventory.locations.domain;
+package com.inventory.locations.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

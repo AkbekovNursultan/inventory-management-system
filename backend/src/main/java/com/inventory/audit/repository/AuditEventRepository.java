@@ -1,6 +1,6 @@
-package com.inventory.audit.persistence;
+package com.inventory.audit.repository;
 
-import com.inventory.audit.domain.AuditEvent;
+import com.inventory.audit.entity.AuditEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

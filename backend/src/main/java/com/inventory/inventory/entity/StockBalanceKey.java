@@ -1,4 +1,4 @@
-package com.inventory.inventory.domain;
+package com.inventory.inventory.entity;
 
 import jakarta.persistence.Embeddable;
 

@@ -1,7 +1,7 @@
-package com.inventory.inventory.domain;
+package com.inventory.inventory.entity;
 
-import com.inventory.catalog.domain.Product;
-import com.inventory.locations.domain.StorageLocation;
+import com.inventory.catalog.entity.Product;
+import com.inventory.locations.entity.StorageLocation;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;

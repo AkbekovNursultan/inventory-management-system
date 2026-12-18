@@ -1,6 +1,6 @@
-package com.inventory.audit.domain;
+package com.inventory.audit.entity;
 
-import com.inventory.identity.domain.UserAccount;
+import com.inventory.identity.entity.UserAccount;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

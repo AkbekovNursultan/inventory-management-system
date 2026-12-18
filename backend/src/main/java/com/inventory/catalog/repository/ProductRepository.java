@@ -1,6 +1,6 @@
-package com.inventory.catalog.persistence;
+package com.inventory.catalog.repository;
 
-import com.inventory.catalog.domain.Product;
+import com.inventory.catalog.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

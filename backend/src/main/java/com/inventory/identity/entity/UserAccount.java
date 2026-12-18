@@ -1,5 +1,6 @@
-package com.inventory.identity.domain;
+package com.inventory.identity.entity;
 
+import com.inventory.identity.domain.UserRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -21,10 +21,14 @@ docs/
   implementation-plan.md
 ```
 
-The backend is organized into business modules (`identity`, `catalog`, `locations`, `inventory`, `audit`). Within each module, dependencies flow from REST controllers to application use cases and domain logic; database access is isolated in persistence adapters. Posting a stock document will be handled as a single transaction.
+The backend is organized into business modules (`identity`, `catalog`, `locations`, `inventory`, `audit`). Within each module, code is grouped by responsibility into `api`, `dto`, `service`, `entity`, `repository`, and `domain` packages, and dependencies flow from controllers to services to repositories. Posting a stock document will be handled as a single transaction.
 
 ## Launch
 
 JDK 21, Maven, and PostgreSQL are required. Configure the connection with the `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables. Start the API with `mvn -f backend/pom.xml spring-boot:run`. PostgreSQL must have an `inventory` database and a user matching the configured variables.
+
+To create the initial administrator, also set `APP_BOOTSTRAP_ADMIN_USERNAME` and `APP_BOOTSTRAP_ADMIN_PASSWORD` (at least 12 characters). The password is stored as a BCrypt hash. The bootstrap account is created only when that username does not already exist.
+
+Authentication uses an HTTP session cookie and CSRF protection. First fetch `GET /api/v1/auth/csrf`, then send its token in the `X-XSRF-TOKEN` header for `POST /api/v1/auth/login` and other state-changing requests. `POST /api/v1/auth/logout` ends the session; `GET /api/v1/auth/me` returns the current user and role.
 
 Open the repository root (the directory containing this `pom.xml`) in IntelliJ IDEA and reload the Maven project. IntelliJ will import the `backend` module and resolve Spring/JPA annotations from its dependencies. Set the Project SDK and Maven runner JDK to Java 21.

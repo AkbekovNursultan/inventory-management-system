@@ -1,5 +1,6 @@
-package com.inventory.catalog.domain;
+package com.inventory.catalog.entity;
 
+import com.inventory.catalog.domain.ProductUnit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

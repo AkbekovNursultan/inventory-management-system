@@ -1,6 +1,6 @@
-package com.inventory.inventory.persistence;
+package com.inventory.inventory.repository;
 
-import com.inventory.inventory.domain.StockDocumentLine;
+import com.inventory.inventory.entity.StockDocumentLine;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

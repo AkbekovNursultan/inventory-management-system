@@ -12,7 +12,26 @@ A modular monolith: one Spring Boot API and PostgreSQL. This fits the initial us
 - `inventory`: documents and balances, search, threshold alerts, and reorder lists.
 - `audit`: immutable change events.
 
-Each module is organized into `api` (HTTP DTOs and controllers), `application` (use cases), `domain` (rules and types), and `persistence` (repositories and database mapping) layers. Controllers contain no business rules. Modules interact through application interfaces rather than accessing each other's tables.
+The backend is feature-first: each module is a package under `com.inventory`, and inside it code is grouped by responsibility. A package exists only when the module has code for it:
+
+- `entity`: JPA entities and embeddable keys, including the database mapping.
+- `dto`: request and response types exposed by the API.
+- `repository`: Spring Data repositories.
+- `service`: use cases and Spring components that implement them (for example the user-details service and request filter in `identity`).
+- `api`: REST controllers.
+- `domain`: domain-only types and rules that are not persisted entities, such as enums (`UserRole`, `ProductUnit`, `DocumentStatus`, `DocumentType`) and `InventoryPrincipal`.
+
+Current layout:
+
+| Module | Packages |
+| --- | --- |
+| `identity` | `api`, `domain`, `dto`, `entity`, `repository`, `service` |
+| `catalog` | `domain`, `entity`, `repository` |
+| `locations` | `entity`, `repository` |
+| `inventory` | `domain`, `entity`, `repository` |
+| `audit` | `entity`, `repository` |
+
+Cross-cutting configuration (`SecurityConfiguration`) lives in `com.inventory.config`. Controllers contain no business rules. Modules interact through service interfaces rather than accessing each other's tables; the existing entity associations (for example `inventory` referencing `catalog`, `locations`, and `identity` entities, and `audit` referencing `identity`) are the only cross-module links.
 
 ## Data and invariants
 
@@ -22,7 +41,7 @@ The `PIECE` and `METRE` units are stored to three decimal places; application va
 
 ## API and security
 
-The HTTP API uses the `/api/v1` prefix. Only sign-in is public. Once the session/refresh-token mechanism is selected, all other API requests will require an authenticated user; roles will be enforced server-side at the use-case and/or controller level. Passwords are stored only as secure hashes. Secrets and environment-specific settings are not committed.
+The HTTP API uses the `/api/v1` prefix. Sign-in and CSRF-token bootstrap are public; all other API requests require an authenticated user. Authentication uses a server-side session cookie, with CSRF tokens on state-changing requests. The active account and current role are reloaded on every request so deactivation or role changes take effect immediately. Method security is enabled for server-side role checks. Passwords are stored as BCrypt hashes. Secrets and environment-specific settings are not committed.
 
 ## Schema outline
 

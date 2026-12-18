@@ -1,6 +1,6 @@
-package com.inventory.inventory.domain;
+package com.inventory.inventory.entity;
 
-import com.inventory.catalog.domain.Product;
+import com.inventory.catalog.entity.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
