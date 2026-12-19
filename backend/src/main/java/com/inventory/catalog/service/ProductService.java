@@ -30,13 +30,16 @@ public class ProductService {
     private final ProductRepository products;
     private final ProductPackagingRepository packagings;
     private final ProductHistoryGuard historyGuard;
+    private final ProductStockGuard stockGuard;
     private final AuditService auditService;
 
     public ProductService(ProductRepository products, ProductPackagingRepository packagings,
-                          ProductHistoryGuard historyGuard, AuditService auditService) {
+                          ProductHistoryGuard historyGuard, ProductStockGuard stockGuard,
+                          AuditService auditService) {
         this.products = products;
         this.packagings = packagings;
         this.historyGuard = historyGuard;
+        this.stockGuard = stockGuard;
         this.auditService = auditService;
     }
 
@@ -97,6 +100,11 @@ public class ProductService {
     public ProductResponse setArchived(UUID id, boolean archived, UUID actorId) {
         var product = products.findForUpdate(id).orElseThrow(() -> notFound("Product not found"));
         if (product.isArchived() == archived) return toResponse(product);
+        // The product lock is held: no posting can change this product's stock until we commit.
+        if (archived && stockGuard.hasPositiveStock(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A product with positive stock cannot be archived");
+        }
         var before = snapshot(product, packagings.findAllByProductIdOrderByCode(id));
         if (archived) product.archive(); else product.restore();
         var after = snapshot(product, packagings.findAllByProductIdOrderByCode(id));

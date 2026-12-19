@@ -44,7 +44,7 @@ Transfer posting locks both locations and each affected product's two balance ro
 
 The stock query returns per-location balances and an overall total for each matching non-archived product. The low-stock filter is strict (`total < minimum`); the suggested order quantity is the difference between the minimum and current total, floored at zero. Selecting a location filters the per-location rows while preserving the all-location total.
 
-Locations can be deactivated instead of deleted, preserving document history. An active location name is unique without regard to case. A location with positive stock cannot be deactivated.
+Locations can be deactivated instead of deleted, preserving document history. An active location name is unique without regard to case. A location with positive stock cannot be deactivated, and a product with positive stock at any location cannot be archived; archiving takes the same product row lock as stock posting. Receipts, issues and transfers share draft rules (`DraftRules`), line construction (`StockLineFactory`) and audit snapshots (`StockDocumentAudit`); each service keeps its own posting rule.
 
 ## API and security
 

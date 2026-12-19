@@ -1,8 +1,5 @@
-package com.inventory.inventory;
+package com.inventory.inventory.service;
 
-import com.inventory.audit.service.AuditService;
-import com.inventory.catalog.repository.ProductPackagingRepository;
-import com.inventory.catalog.repository.ProductRepository;
 import com.inventory.identity.domain.InventoryPrincipal;
 import com.inventory.identity.domain.UserRole;
 import com.inventory.identity.entity.UserAccount;
@@ -12,7 +9,6 @@ import com.inventory.inventory.entity.StockDocument;
 import com.inventory.inventory.repository.StockBalanceRepository;
 import com.inventory.inventory.repository.StockDocumentLineRepository;
 import com.inventory.inventory.repository.StockDocumentRepository;
-import com.inventory.inventory.service.ReceiptService;
 import com.inventory.locations.entity.StorageLocation;
 import com.inventory.locations.repository.StorageLocationRepository;
 import org.junit.jupiter.api.Test;
@@ -35,11 +31,10 @@ class ReceiptServiceTest {
     @Mock StockDocumentRepository documents;
     @Mock StockDocumentLineRepository documentLines;
     @Mock StockBalanceRepository balances;
-    @Mock ProductRepository products;
-    @Mock ProductPackagingRepository packagings;
+    @Mock StockLineFactory lineFactory;
     @Mock StorageLocationRepository locations;
     @Mock UserAccountRepository users;
-    @Mock AuditService auditService;
+    @Mock StockDocumentAudit audit;
     @InjectMocks ReceiptService service;
 
     @Test
@@ -51,7 +46,7 @@ class ReceiptServiceTest {
         assertThatThrownBy(() -> service.post(document.getId(), other))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("403");
-        verifyNoInteractions(balances, auditService);
+        verifyNoInteractions(balances, lineFactory, audit);
     }
 
     @Test
@@ -64,7 +59,7 @@ class ReceiptServiceTest {
         assertThatThrownBy(() -> service.post(document.getId(), admin))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("409");
-        verifyNoInteractions(balances, auditService);
+        verifyNoInteractions(balances, lineFactory, audit);
     }
 
     private StockDocument draft() {

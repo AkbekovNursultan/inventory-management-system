@@ -64,4 +64,6 @@ ADMIN and MANAGER can view stock through `GET /api/v1/inventory/stock`. Optional
 
 Open the repository root (the directory containing this `pom.xml`) in IntelliJ IDEA and reload the Maven project. IntelliJ will import the `backend` module and resolve Spring/JPA annotations from its dependencies. Set the Project SDK and Maven runner JDK to Java 21.
 
+A product cannot be archived while any location holds it; the request returns 409.
+
 Run the tests with `mvn -f backend/pom.xml test`. Docker must be running: the integration tests start a temporary PostgreSQL container with Testcontainers and never touch a local database.

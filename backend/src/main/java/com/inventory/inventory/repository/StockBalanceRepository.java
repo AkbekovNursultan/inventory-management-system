@@ -19,6 +19,7 @@ import java.util.UUID;
 public interface StockBalanceRepository extends JpaRepository<StockBalance, StockBalanceKey> {
     List<StockBalance> findAllByLocationId(UUID locationId);
     List<StockBalance> findAllByProductId(UUID productId);
+    boolean existsByProductIdAndQuantityGreaterThan(UUID productId, BigDecimal quantity);
 
     @EntityGraph(attributePaths = {"product", "location"})
     List<StockBalance> findAllByProductIdIn(List<UUID> productIds);

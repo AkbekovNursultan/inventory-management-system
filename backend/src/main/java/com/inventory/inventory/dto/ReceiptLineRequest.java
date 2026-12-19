@@ -13,5 +13,5 @@ public record ReceiptLineRequest(
         @DecimalMin(value = "1") @Digits(integer = 11, fraction = 0) BigDecimal packageCount,
         @DecimalMin(value = "0.001") @Digits(integer = 11, fraction = 3) BigDecimal sourceQuantityPerPackage,
         @DecimalMin(value = "0.001") @Digits(integer = 11, fraction = 3) BigDecimal quantity
-) {
+) implements StockLineRequest {
 }
