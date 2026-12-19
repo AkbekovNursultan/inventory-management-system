@@ -66,4 +66,6 @@ Open the repository root (the directory containing this `pom.xml`) in IntelliJ I
 
 A product cannot be archived while any location holds it; the request returns 409.
 
+The browser client is in `frontend/` (see its `README.md`). Browser tests are in `e2e/`; all test levels and how to run them are described in `docs/testing-strategy.md`.
+
 Run the tests with `mvn -f backend/pom.xml test`. Docker must be running: the integration tests start a temporary PostgreSQL container with Testcontainers and never touch a local database.
