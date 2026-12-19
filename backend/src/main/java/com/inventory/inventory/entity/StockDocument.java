@@ -83,7 +83,7 @@ public class StockDocument {
 
     public void markPosted(UserAccount poster, OffsetDateTime postedAt) {
         if (status != DocumentStatus.DRAFT) {
-            throw new IllegalStateException("Only draft documents can be posted");
+            throw new DomainRuleException("Only draft documents can be posted");
         }
         this.status = DocumentStatus.POSTED;
         this.postedBy = poster;
@@ -95,6 +95,13 @@ public class StockDocument {
             throw new DomainRuleException("A reversal must be a draft linked to a posted document");
         }
         this.cancels = original;
+    }
+
+    public void changeReceiptDestination(StorageLocation destinationLocation) {
+        if (status != DocumentStatus.DRAFT || documentType != DocumentType.RECEIPT || isReversal()) {
+            throw new DomainRuleException("Only a draft receipt destination can be changed");
+        }
+        this.destinationLocation = destinationLocation;
     }
 
     public boolean isReversal() { return cancels != null; }

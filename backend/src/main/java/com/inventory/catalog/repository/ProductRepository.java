@@ -13,6 +13,7 @@ import java.util.UUID;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
     Optional<Product> findBySku(String sku);
+    Optional<Product> findByIdAndArchivedFalse(UUID id);
     boolean existsBySku(String sku);
     boolean existsBySkuAndIdNot(String sku, UUID id);
 

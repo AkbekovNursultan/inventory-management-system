@@ -77,7 +77,8 @@ public class Product {
     }
 
     public void validateQuantity(ProductUnit quantityUnit, BigDecimal quantity) {
-        if (quantity == null || quantity.signum() < 0 || quantity.scale() > 3) {
+        if (quantity == null || quantity.signum() < 0 || quantity.scale() > 3
+                || quantity.precision() - quantity.scale() > 11) {
             throw new DomainRuleException("Quantity must be non-negative with at most three decimal places");
         }
         if (quantityUnit == ProductUnit.PIECE && quantity.stripTrailingZeros().scale() > 0) {

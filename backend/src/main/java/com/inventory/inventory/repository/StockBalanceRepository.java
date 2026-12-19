@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
 import java.math.BigDecimal;
 
 import java.util.List;
@@ -26,4 +27,10 @@ public interface StockBalanceRepository extends JpaRepository<StockBalance, Stoc
             "where balance.location.id = :locationId and balance.quantity > :zero")
     boolean hasPositiveBalanceAt(@Param("locationId") UUID locationId,
                                 @Param("zero") BigDecimal zero);
+
+    @Modifying
+    @Query(value = "insert into stock_balance(product_id, location_id, quantity) " +
+            "values (:productId, :locationId, 0) on conflict (product_id, location_id) do nothing",
+            nativeQuery = true)
+    int insertIfAbsent(@Param("productId") UUID productId, @Param("locationId") UUID locationId);
 }

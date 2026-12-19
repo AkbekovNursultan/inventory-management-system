@@ -35,4 +35,25 @@ Active administrators can manage accounts through `GET` and `POST /api/v1/admin/
 
 Products are available at `/api/v1/catalog/products`; storage locations are available at `/api/v1/locations`. Authenticated users can list and view them; only ADMIN can create, update, archive products, or manage locations. Product records use `PIECE` or `METRE` as their stock unit and can define package conversions, such as a coil containing 100 metres. Package quantities are converted to the product's base unit when a future receipt is posted. Products and locations are archived/deactivated rather than deleted so references remain available for history.
 
+ADMIN and MANAGER can manage receipt drafts at `/api/v1/inventory/receipts`; only the draft creator or an ADMIN can edit, delete, or post a draft. A direct-quantity line sends `quantity` in the product's base unit. A packaged line sends `packagingId` and `packageCount`; optional `sourceQuantityPerPackage` and `quantity` preserve and validate source columns such as `QTY` and `TALQTY`.
+
+For example, 20 cartons × 180 pieces = 3,600 pieces:
+
+```json
+{
+  "locationId": "<location-uuid>",
+  "lines": [
+    {
+      "productId": "<product-uuid>",
+      "packagingId": "<packaging-uuid>",
+      "packageCount": 20,
+      "sourceQuantityPerPackage": 180,
+      "quantity": 3600
+    }
+  ]
+}
+```
+
+Creating or editing a draft does not change stock. `POST /api/v1/inventory/receipts/{id}/post` posts it atomically, increments balances, and records an audit event. Each line retains its source values and a snapshot of the package conversion used.
+
 Open the repository root (the directory containing this `pom.xml`) in IntelliJ IDEA and reload the Maven project. IntelliJ will import the `backend` module and resolve Spring/JPA annotations from its dependencies. Set the Project SDK and Maven runner JDK to Java 21.
