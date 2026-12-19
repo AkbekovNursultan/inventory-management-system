@@ -77,9 +77,11 @@ public class Product {
     }
 
     public void validateQuantity(ProductUnit quantityUnit, BigDecimal quantity) {
-        if (quantity == null || quantity.signum() < 0 || quantity.scale() > 3
-                || quantity.precision() - quantity.scale() > 11) {
+        if (quantity == null || quantity.signum() < 0 || quantity.scale() > 3) {
             throw new DomainRuleException("Quantity must be non-negative with at most three decimal places");
+        }
+        if (quantity.precision() - quantity.scale() > 11) {
+            throw new DomainRuleException("Quantity is too large: at most 11 digits before the decimal point");
         }
         if (quantityUnit == ProductUnit.PIECE && quantity.stripTrailingZeros().scale() > 0) {
             throw new DomainRuleException("PIECE quantities must be whole numbers");

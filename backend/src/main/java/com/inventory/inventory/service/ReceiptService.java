@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -118,7 +119,11 @@ public class ReceiptService {
         var document = lockReceipt(id);
         requireDraft(document);
         requireEditor(document, actor);
-        var before = snapshot(document, documentLines.findAllByDocumentIdOrderByLineNumber(id));
+        var lines = documentLines.findAllByDocumentIdOrderByLineNumber(id);
+        var before = snapshot(document, lines);
+        // Remove the loaded lines first: Hibernate rejects managed lines that point at a deleted document.
+        documentLines.deleteAll(lines);
+        documentLines.flush();
         documents.delete(document);
         auditService.record(actor.id(), "RECEIPT_DRAFT_DELETED", ENTITY_TYPE, id, before, null);
     }
@@ -296,9 +301,9 @@ public class ReceiptService {
         state.put("locationId", document.getDestinationLocation().getId());
         state.put("locationName", document.getDestinationLocation().getName());
         state.put("createdBy", document.getCreatedBy().getUsername());
-        state.put("createdAt", document.getCreatedAt());
+        state.put("createdAt", Objects.toString(document.getCreatedAt(), null));
         state.put("postedBy", document.getPostedBy() == null ? null : document.getPostedBy().getUsername());
-        state.put("postedAt", document.getPostedAt());
+        state.put("postedAt", Objects.toString(document.getPostedAt(), null));
         state.put("lines", lineSnapshots);
         return state;
     }
