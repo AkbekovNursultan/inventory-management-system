@@ -8,6 +8,6 @@ The source `requirements.md` document defines the product criteria. The first pr
 4. **Goods receipt:** create and edit drafts; post atomically, increase balances, and record an audit event.
 5. **Client and quality:** Russian/English navigation and forms, Selenium E2E-01–03, CI, and test reports.
 
-Later iterations add issues, transfers, reversals, stock-count adjustments, balance views and filters, threshold alerts, price history, full audit coverage, CSV/PDF support, backups, and performance/accessibility evaluation.
+The initial stock view is now available with product search, category and location filters, total and per-location balances, a strict below-minimum filter, and a suggested quantity to order. Later iterations add issues, transfers, reversals, stock-count adjustments, price history, full audit coverage, CSV/PDF support, backups, and performance/accessibility evaluation.
 
 For each use case, link the requirements to the API, migration, checks, and acceptance evidence. Record these links in `traceability.md` before release.

@@ -9,7 +9,7 @@ A modular monolith: one Spring Boot API and PostgreSQL. This fits the initial us
 - `identity`: accounts, ADMIN/MANAGER roles, sign-in, and active-account checks.
 - `catalog`: products, categories, and price history.
 - `locations`: storage locations.
-- `inventory`: documents and balances, search, threshold alerts, and reorder lists.
+- `inventory`: documents and balances, stock search, threshold alerts, and reorder lists.
 - `audit`: immutable change events.
 
 The backend is feature-first: each module is a package under `com.inventory`, and inside it code is grouped by responsibility. A package exists only when the module has code for it:
@@ -28,7 +28,7 @@ Current layout:
 | `identity` | `api`, `domain`, `dto`, `entity`, `repository`, `service` |
 | `catalog` | `api`, `domain`, `dto`, `entity`, `repository`, `service` |
 | `locations` | `api`, `dto`, `entity`, `repository`, `service` |
-| `inventory` | `domain`, `entity`, `repository`, `service` |
+| `inventory` | `api`, `domain`, `dto`, `entity`, `repository`, `service` |
 | `audit` | `entity`, `repository`, `service` |
 | `common` | `domain` |
 
@@ -39,6 +39,8 @@ Cross-cutting configuration (`SecurityConfiguration`, `ApiExceptionHandler`) liv
 Flyway owns the schema; Hibernate validates it (`ddl-auto=validate`). `stock_document` and its lines preserve operation history, while `stock_balance` is an updated projection for fast lists. Balances can only be changed by a document-posting use case within a single transaction. Before issuing stock, balance rows are locked in a stable order. Missing product/location pairs are handled with a safe insert and retry/check so simultaneous first receipts are not lost. The audit event is written in the same transaction.
 
 The product's base stock unit is `PIECE` or `METRE`, stored to three decimal places; application validation requires whole-number quantities for `PIECE`. A product can define named packages with a conversion factor to its base unit (for example, one 100-metre coil equals 100 `METRE`). Pack count and converted stock quantity are distinct values. Packaging options can be deactivated while retained for historical reference. Once a product appears on a stock document, its base unit cannot be changed. Receipt lines retain their source quantities and a snapshot of the package conversion used; posted quantities are stored in the product's base unit. Stock effects are recalculated from posted lines and used to reconcile the balance projection. Corrections are made with a reversal document or an adjustment with a reason.
+
+The stock query returns per-location balances and an overall total for each matching non-archived product. The low-stock filter is strict (`total < minimum`); the suggested order quantity is the difference between the minimum and current total, floored at zero. Selecting a location filters the per-location rows while preserving the all-location total.
 
 Locations can be deactivated instead of deleted, preserving document history. An active location name is unique without regard to case. A location with positive stock cannot be deactivated.
 

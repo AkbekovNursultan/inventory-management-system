@@ -56,6 +56,8 @@ For example, 20 cartons × 180 pieces = 3,600 pieces:
 
 Creating or editing a draft does not change stock. `POST /api/v1/inventory/receipts/{id}/post` posts it atomically, increments balances, and records an audit event. Each line retains its source values and a snapshot of the package conversion used.
 
+ADMIN and MANAGER can view stock through `GET /api/v1/inventory/stock`. Optional `query` searches product name and SKU, `category` filters by category, `locationId` limits the returned per-location balances, and `belowMinimum=true` returns products whose total stock is strictly below their configured minimum. Each product result includes the total across all locations and a suggested order quantity equal to the gap to the minimum.
+
 Open the repository root (the directory containing this `pom.xml`) in IntelliJ IDEA and reload the Maven project. IntelliJ will import the `backend` module and resolve Spring/JPA annotations from its dependencies. Set the Project SDK and Maven runner JDK to Java 21.
 
 Run the tests with `mvn -f backend/pom.xml test`. Docker must be running: the integration tests start a temporary PostgreSQL container with Testcontainers and never touch a local database.
