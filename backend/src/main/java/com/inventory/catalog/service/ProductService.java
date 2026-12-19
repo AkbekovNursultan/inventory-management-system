@@ -42,8 +42,8 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> list(boolean includeArchived, String category, String query) {
-        var normalizedCategory = cleanNullable(category);
-        var normalizedQuery = cleanNullable(query);
+        var normalizedCategory = cleanFilter(category);
+        var normalizedQuery = cleanFilter(query);
         return products.search(includeArchived, normalizedCategory, normalizedQuery).stream()
                 .map(this::toResponse).toList();
     }
@@ -161,8 +161,8 @@ public class ProductService {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, message);
     }
 
-    private String cleanNullable(String value) {
-        if (value == null || value.isBlank()) return null;
+    private String cleanFilter(String value) {
+        if (value == null) return "";
         return value.trim();
     }
 

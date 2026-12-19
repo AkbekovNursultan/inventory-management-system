@@ -28,6 +28,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataConflict(DataIntegrityViolationException exception) {
+        logger.warn("Data integrity violation returned to the client as 409", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "The change conflicts with existing data or a uniqueness rule");
     }

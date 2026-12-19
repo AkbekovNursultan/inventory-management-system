@@ -16,11 +16,15 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     boolean existsBySku(String sku);
     boolean existsBySkuAndIdNot(String sku, UUID id);
 
+    /**
+     * An empty category or query means "no filter". Do not pass null: PostgreSQL cannot infer
+     * the type of a null parameter inside lower() and rejects the statement.
+     */
     @Query("""
             select product from Product product
             where (:includeArchived = true or product.archived = false)
-              and (:category is null or lower(product.category) = lower(:category))
-              and (:query is null or lower(product.name) like lower(concat('%', :query, '%'))
+              and (:category = '' or lower(product.category) = lower(:category))
+              and (lower(product.name) like lower(concat('%', :query, '%'))
                    or lower(product.sku) like lower(concat('%', :query, '%')))
             order by product.name asc
             """)
