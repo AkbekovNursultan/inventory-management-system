@@ -26,9 +26,9 @@ Current layout:
 | Module | Packages |
 | --- | --- |
 | `identity` | `api`, `domain`, `dto`, `entity`, `repository`, `service` |
-| `catalog` | `domain`, `entity`, `repository` |
-| `locations` | `entity`, `repository` |
-| `inventory` | `domain`, `entity`, `repository` |
+| `catalog` | `api`, `domain`, `dto`, `entity`, `repository`, `service` |
+| `locations` | `api`, `dto`, `entity`, `repository`, `service` |
+| `inventory` | `domain`, `entity`, `repository`, `service` |
 | `audit` | `entity`, `repository`, `service` |
 | `common` | `domain` |
 
@@ -38,7 +38,9 @@ Cross-cutting configuration (`SecurityConfiguration`, `ApiExceptionHandler`) liv
 
 Flyway owns the schema; Hibernate validates it (`ddl-auto=validate`). `stock_document` and its lines preserve operation history, while `stock_balance` is an updated projection for fast lists. Balances can only be changed by a document-posting use case within a single transaction. Before issuing stock, balance rows are locked in a stable order. Missing product/location pairs are handled with a safe insert and retry/check so simultaneous first receipts are not lost. The audit event is written in the same transaction.
 
-The `PIECE` and `METRE` units are stored to three decimal places; application validation requires whole-number quantities for `PIECE`. Stock effects are recalculated from posted lines and used to reconcile the balance projection. Corrections are made with a reversal document or an adjustment with a reason.
+The product's base stock unit is `PIECE` or `METRE`, stored to three decimal places; application validation requires whole-number quantities for `PIECE`. A product can define named packages with a conversion factor to its base unit (for example, one 100-metre coil equals 100 `METRE`). Pack count and converted stock quantity are distinct values. Packaging options can be deactivated while retained for historical reference. Once a product appears on a stock document, its base unit cannot be changed. Stock effects are recalculated from posted lines and used to reconcile the balance projection. Corrections are made with a reversal document or an adjustment with a reason.
+
+Locations can be deactivated instead of deleted, preserving document history. An active location name is unique without regard to case. A location with positive stock cannot be deactivated.
 
 ## API and security
 
@@ -46,4 +48,4 @@ The HTTP API uses the `/api/v1` prefix. Sign-in and CSRF-token bootstrap are pub
 
 ## Schema outline
 
-Migration `V1` establishes the core tables: `app_user`, `product`, `location`, `stock_document`, `stock_document_line`, `stock_balance`, and `audit_event`. Price history and tokens will be added in separate migrations when those use cases enter implementation. This is an initial schema scaffold and will be refined alongside the domain models.
+Migration `V1` establishes the core tables: `app_user`, `product`, `location`, `stock_document`, `stock_document_line`, `stock_balance`, and `audit_event`. Migration `V2` adds per-product packaging conversions. Price history and tokens will be added in separate migrations when those use cases enter implementation. This is an initial schema scaffold and will be refined alongside the domain models.

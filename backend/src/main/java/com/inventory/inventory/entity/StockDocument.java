@@ -90,6 +90,15 @@ public class StockDocument {
         this.postedAt = postedAt;
     }
 
+    public void linkAsReversalOf(StockDocument original) {
+        if (status != DocumentStatus.DRAFT || original.getStatus() != DocumentStatus.POSTED) {
+            throw new DomainRuleException("A reversal must be a draft linked to a posted document");
+        }
+        this.cancels = original;
+    }
+
+    public boolean isReversal() { return cancels != null; }
+
     public UUID getId() { return id; }
     public DocumentType getDocumentType() { return documentType; }
     public DocumentStatus getStatus() { return status; }

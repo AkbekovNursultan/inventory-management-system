@@ -36,6 +36,7 @@ public class StorageLocation {
 
     public void deactivate() { this.active = false; }
     public void activate() { this.active = true; }
+    public void rename(String name) { this.name = name; }
     public UUID getId() { return id; }
     public String getName() { return name; }
     public boolean isActive() { return active; }

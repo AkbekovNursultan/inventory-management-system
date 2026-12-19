@@ -37,6 +37,7 @@ public class StockDocumentLine {
         if (quantity == null || quantity.signum() == 0 || quantity.scale() > 3) {
             throw new DomainRuleException("Quantity must be non-zero with at most three decimal places");
         }
+        if (!document.isReversal()) product.ensureAvailableForNewDocuments();
         product.validateQuantity(quantity.abs());
         this.id = UUID.randomUUID();
         this.document = document;

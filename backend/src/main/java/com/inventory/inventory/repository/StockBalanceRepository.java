@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.math.BigDecimal;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,4 +21,9 @@ public interface StockBalanceRepository extends JpaRepository<StockBalance, Stoc
     @Query("select balance from StockBalance balance where balance.product.id = :productId and balance.location.id = :locationId")
     Optional<StockBalance> findForUpdate(@Param("productId") UUID productId,
                                         @Param("locationId") UUID locationId);
+
+    @Query("select (count(balance) > 0) from StockBalance balance " +
+            "where balance.location.id = :locationId and balance.quantity > :zero")
+    boolean hasPositiveBalanceAt(@Param("locationId") UUID locationId,
+                                @Param("zero") BigDecimal zero);
 }

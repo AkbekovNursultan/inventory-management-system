@@ -62,16 +62,34 @@ public class Product {
     }
 
     public void validateQuantity(BigDecimal quantity) {
+        validateQuantity(unit, quantity);
+    }
+
+    public void updateDetails(String sku, String name, String category, ProductUnit unit,
+                              String specification, BigDecimal minimumQuantity) {
+        validateQuantity(unit, minimumQuantity);
+        this.sku = sku;
+        this.name = name;
+        this.category = category;
+        this.unit = unit;
+        this.specification = specification == null ? "" : specification;
+        this.minimumQuantity = minimumQuantity;
+    }
+
+    public void validateQuantity(ProductUnit quantityUnit, BigDecimal quantity) {
         if (quantity == null || quantity.signum() < 0 || quantity.scale() > 3) {
             throw new DomainRuleException("Quantity must be non-negative with at most three decimal places");
         }
-        if (unit == ProductUnit.PIECE && quantity.stripTrailingZeros().scale() > 0) {
+        if (quantityUnit == ProductUnit.PIECE && quantity.stripTrailingZeros().scale() > 0) {
             throw new DomainRuleException("PIECE quantities must be whole numbers");
         }
     }
 
     public void archive() { this.archived = true; }
     public void restore() { this.archived = false; }
+    public void ensureAvailableForNewDocuments() {
+        if (archived) throw new DomainRuleException("Archived products cannot be added to new stock documents");
+    }
     public UUID getId() { return id; }
     public String getSku() { return sku; }
     public String getName() { return name; }

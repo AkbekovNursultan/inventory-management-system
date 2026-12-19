@@ -8,4 +8,5 @@ import java.util.UUID;
 
 public interface StockDocumentLineRepository extends JpaRepository<StockDocumentLine, UUID> {
     List<StockDocumentLine> findAllByDocumentId(UUID documentId);
+    boolean existsByProductId(UUID productId);
 }

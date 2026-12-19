@@ -33,4 +33,6 @@ Authentication uses an HTTP session cookie and CSRF protection. First fetch `GET
 
 Active administrators can manage accounts through `GET` and `POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}/role`, and `PATCH /api/v1/admin/users/{id}/status`. These endpoints never return password hashes. The last active administrator cannot be demoted or deactivated.
 
+Products are available at `/api/v1/catalog/products`; storage locations are available at `/api/v1/locations`. Authenticated users can list and view them; only ADMIN can create, update, archive products, or manage locations. Product records use `PIECE` or `METRE` as their stock unit and can define package conversions, such as a coil containing 100 metres. Package quantities are converted to the product's base unit when a future receipt is posted. Products and locations are archived/deactivated rather than deleted so references remain available for history.
+
 Open the repository root (the directory containing this `pom.xml`) in IntelliJ IDEA and reload the Maven project. IntelliJ will import the `backend` module and resolve Spring/JPA annotations from its dependencies. Set the Project SDK and Maven runner JDK to Java 21.
