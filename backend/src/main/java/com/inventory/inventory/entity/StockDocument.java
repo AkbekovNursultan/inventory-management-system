@@ -104,6 +104,24 @@ public class StockDocument {
         this.destinationLocation = destinationLocation;
     }
 
+    public void changeIssueSource(StorageLocation sourceLocation) {
+        if (status != DocumentStatus.DRAFT || documentType != DocumentType.ISSUE || isReversal()) {
+            throw new DomainRuleException("Only a draft issue source can be changed");
+        }
+        this.sourceLocation = sourceLocation;
+    }
+
+    public void changeTransferLocations(StorageLocation sourceLocation, StorageLocation destinationLocation) {
+        if (status != DocumentStatus.DRAFT || documentType != DocumentType.TRANSFER || isReversal()) {
+            throw new DomainRuleException("Only draft transfer locations can be changed");
+        }
+        if (sourceLocation.getId().equals(destinationLocation.getId())) {
+            throw new DomainRuleException("Source and destination locations must differ");
+        }
+        this.sourceLocation = sourceLocation;
+        this.destinationLocation = destinationLocation;
+    }
+
     public boolean isReversal() { return cancels != null; }
 
     public UUID getId() { return id; }
