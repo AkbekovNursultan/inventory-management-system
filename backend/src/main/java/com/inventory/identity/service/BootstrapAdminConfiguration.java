@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 @Configuration
 public class BootstrapAdminConfiguration {
     @Bean
@@ -22,6 +24,9 @@ public class BootstrapAdminConfiguration {
             }
             if (password.length() < 12) {
                 throw new IllegalStateException("Bootstrap administrator password must be at least 12 characters");
+            }
+            if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException("Bootstrap administrator password must not exceed 72 UTF-8 bytes");
             }
             if (users.findByUsername(username).isEmpty()) {
                 users.save(new UserAccount(username, passwordEncoder.encode(password), UserRole.ADMIN));

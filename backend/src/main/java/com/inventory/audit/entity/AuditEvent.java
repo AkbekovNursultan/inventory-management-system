@@ -8,9 +8,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -32,6 +35,14 @@ public class AuditEvent {
     @Column(name = "entity_id", nullable = false)
     private UUID entityId;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "before_data", columnDefinition = "jsonb")
+    private Map<String, Object> beforeData;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "after_data", columnDefinition = "jsonb")
+    private Map<String, Object> afterData;
+
     @CreationTimestamp
     @Column(name = "occurred_at", nullable = false, updatable = false)
     private OffsetDateTime occurredAt;
@@ -40,11 +51,18 @@ public class AuditEvent {
     }
 
     public AuditEvent(UserAccount actor, String action, String entityType, UUID entityId) {
+        this(actor, action, entityType, entityId, null, null);
+    }
+
+    public AuditEvent(UserAccount actor, String action, String entityType, UUID entityId,
+                      Map<String, Object> beforeData, Map<String, Object> afterData) {
         this.id = UUID.randomUUID();
         this.actor = actor;
         this.action = action;
         this.entityType = entityType;
         this.entityId = entityId;
+        this.beforeData = beforeData;
+        this.afterData = afterData;
     }
 
     public UUID getId() { return id; }
@@ -52,5 +70,7 @@ public class AuditEvent {
     public String getAction() { return action; }
     public String getEntityType() { return entityType; }
     public UUID getEntityId() { return entityId; }
+    public Map<String, Object> getBeforeData() { return beforeData; }
+    public Map<String, Object> getAfterData() { return afterData; }
     public OffsetDateTime getOccurredAt() { return occurredAt; }
 }
