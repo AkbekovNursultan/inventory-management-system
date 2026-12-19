@@ -1,5 +1,6 @@
 package com.inventory.inventory.entity;
 
+import com.inventory.common.domain.DomainRuleException;
 import com.inventory.catalog.entity.Product;
 import com.inventory.locations.entity.StorageLocation;
 import jakarta.persistence.Column;
@@ -45,7 +46,7 @@ public class StockBalance {
     public void changeBy(BigDecimal delta) {
         var updated = quantity.add(delta);
         if (updated.signum() < 0) {
-            throw new IllegalArgumentException("Stock balance cannot be negative");
+            throw new DomainRuleException("Stock balance cannot be negative");
         }
         product.validateQuantity(updated);
         quantity = updated;

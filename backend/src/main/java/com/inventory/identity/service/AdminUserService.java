@@ -1,7 +1,6 @@
 package com.inventory.identity.service;
 
-import com.inventory.audit.entity.AuditEvent;
-import com.inventory.audit.repository.AuditEventRepository;
+import com.inventory.audit.service.AuditService;
 import com.inventory.identity.domain.InventoryPrincipal;
 import com.inventory.identity.domain.UserRole;
 import com.inventory.identity.dto.ChangeUserRoleRequest;
@@ -25,13 +24,13 @@ public class AdminUserService {
     private static final String ENTITY_TYPE = "USER";
 
     private final UserAccountRepository users;
-    private final AuditEventRepository auditEvents;
+    private final AuditService auditService;
     private final PasswordEncoder passwordEncoder;
 
-    public AdminUserService(UserAccountRepository users, AuditEventRepository auditEvents,
+    public AdminUserService(UserAccountRepository users, AuditService auditService,
                             PasswordEncoder passwordEncoder) {
         this.users = users;
-        this.auditEvents = auditEvents;
+        this.auditService = auditService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -53,9 +52,8 @@ public class AdminUserService {
 
         var created = users.saveAndFlush(new UserAccount(username,
                 passwordEncoder.encode(request.password()), request.role()));
-        var actor = requireActor(actorPrincipal.id());
-        auditEvents.save(new AuditEvent(actor, "USER_CREATED", ENTITY_TYPE, created.getId(), null,
-                snapshot(created)));
+        auditService.record(actorPrincipal.id(), "USER_CREATED", ENTITY_TYPE, created.getId(), null,
+                snapshot(created));
         return UserAccountResponse.from(created);
     }
 
@@ -73,9 +71,8 @@ public class AdminUserService {
         }
 
         target.changeRole(request.role());
-        var actor = requireActor(actorPrincipal.id());
-        auditEvents.save(new AuditEvent(actor, "USER_ROLE_CHANGED", ENTITY_TYPE, target.getId(),
-                Map.of("role", oldRole.name(), "active", target.isActive()), snapshot(target)));
+        auditService.record(actorPrincipal.id(), "USER_ROLE_CHANGED", ENTITY_TYPE, target.getId(),
+                Map.of("role", oldRole.name(), "active", target.isActive()), snapshot(target));
         return UserAccountResponse.from(target);
     }
 
@@ -91,9 +88,8 @@ public class AdminUserService {
 
         boolean wasActive = target.isActive();
         target.setActive(active);
-        var actor = requireActor(actorPrincipal.id());
-        auditEvents.save(new AuditEvent(actor, "USER_STATUS_CHANGED", ENTITY_TYPE, target.getId(),
-                Map.of("role", target.getRole().name(), "active", wasActive), snapshot(target)));
+        auditService.record(actorPrincipal.id(), "USER_STATUS_CHANGED", ENTITY_TYPE, target.getId(),
+                Map.of("role", target.getRole().name(), "active", wasActive), snapshot(target));
         return UserAccountResponse.from(target);
     }
 
@@ -108,11 +104,6 @@ public class AdminUserService {
     private UserAccount requireUser(UUID id) {
         return users.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-    }
-
-    private UserAccount requireActor(UUID id) {
-        return users.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account is unavailable"));
     }
 
     private Map<String, Object> snapshot(UserAccount account) {

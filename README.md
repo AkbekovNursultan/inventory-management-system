@@ -31,4 +31,6 @@ To create the initial administrator, also set `APP_BOOTSTRAP_ADMIN_USERNAME` and
 
 Authentication uses an HTTP session cookie and CSRF protection. First fetch `GET /api/v1/auth/csrf`, then send its token in the `X-XSRF-TOKEN` header for `POST /api/v1/auth/login` and other state-changing requests. `POST /api/v1/auth/logout` ends the session; `GET /api/v1/auth/me` returns the current user and role.
 
+Active administrators can manage accounts through `GET` and `POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}/role`, and `PATCH /api/v1/admin/users/{id}/status`. These endpoints never return password hashes. The last active administrator cannot be demoted or deactivated.
+
 Open the repository root (the directory containing this `pom.xml`) in IntelliJ IDEA and reload the Maven project. IntelliJ will import the `backend` module and resolve Spring/JPA annotations from its dependencies. Set the Project SDK and Maven runner JDK to Java 21.

@@ -1,5 +1,6 @@
 package com.inventory.catalog.entity;
 
+import com.inventory.common.domain.DomainRuleException;
 import com.inventory.catalog.domain.ProductUnit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -62,10 +63,10 @@ public class Product {
 
     public void validateQuantity(BigDecimal quantity) {
         if (quantity == null || quantity.signum() < 0 || quantity.scale() > 3) {
-            throw new IllegalArgumentException("Quantity must be non-negative with at most three decimal places");
+            throw new DomainRuleException("Quantity must be non-negative with at most three decimal places");
         }
         if (unit == ProductUnit.PIECE && quantity.stripTrailingZeros().scale() > 0) {
-            throw new IllegalArgumentException("PIECE quantities must be whole numbers");
+            throw new DomainRuleException("PIECE quantities must be whole numbers");
         }
     }
 

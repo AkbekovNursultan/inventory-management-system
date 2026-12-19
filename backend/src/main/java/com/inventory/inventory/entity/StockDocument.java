@@ -1,5 +1,6 @@
 package com.inventory.inventory.entity;
 
+import com.inventory.common.domain.DomainRuleException;
 import com.inventory.inventory.domain.DocumentType;
 import com.inventory.inventory.domain.DocumentStatus;
 import com.inventory.identity.entity.UserAccount;
@@ -69,7 +70,7 @@ public class StockDocument {
                          StorageLocation destinationLocation, UserAccount createdBy, String reason) {
         if (sourceLocation != null && destinationLocation != null
                 && sourceLocation.getId().equals(destinationLocation.getId())) {
-            throw new IllegalArgumentException("Source and destination locations must differ");
+            throw new DomainRuleException("Source and destination locations must differ");
         }
         this.id = UUID.randomUUID();
         this.documentType = documentType;

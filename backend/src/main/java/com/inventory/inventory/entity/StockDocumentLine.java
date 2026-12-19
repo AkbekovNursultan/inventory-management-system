@@ -1,5 +1,6 @@
 package com.inventory.inventory.entity;
 
+import com.inventory.common.domain.DomainRuleException;
 import com.inventory.catalog.entity.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,7 +35,7 @@ public class StockDocumentLine {
 
     public StockDocumentLine(StockDocument document, Product product, BigDecimal quantity) {
         if (quantity == null || quantity.signum() == 0 || quantity.scale() > 3) {
-            throw new IllegalArgumentException("Quantity must be non-zero with at most three decimal places");
+            throw new DomainRuleException("Quantity must be non-zero with at most three decimal places");
         }
         product.validateQuantity(quantity.abs());
         this.id = UUID.randomUUID();
