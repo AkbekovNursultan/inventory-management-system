@@ -26,6 +26,19 @@ class E2E02CatalogAndLocationTest extends BrowserTest {
         click(id("create-product"));
         expectText(ALERT, "SKU is already in use");
 
+        click(cell("product-" + sku, "set-cost"));
+        type("cost-amount", "10");
+        choose("cost-currency", "Yuan");
+        type("cost-mass", "0.5");
+        type("cost-coefficient", "3");
+        choose("cost-freight-currency", "Dollar");
+        type("cost-rate-cny", "12");
+        type("cost-rate-usd", "87.5");
+        click(id("save-cost"));
+        expectExactText(cell("product-" + sku, "cost-original"), "120.00");
+        expectExactText(cell("product-" + sku, "cost-shipping"), "131.25");
+        expectExactText(cell("product-" + sku, "cost-total"), "251.25");
+
         click(cell("product-" + sku, "toggle"));
         expectExactText(cell("product-" + sku, "status"), "Archived");
         click(cell("product-" + sku, "toggle"));

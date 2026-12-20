@@ -32,6 +32,7 @@ class E2E03ReceiptToStockTest extends BrowserTest {
 
         open("Receipts");
         click(cell("receipt-" + location, "post"));
+        click(id("confirm-action"));
         expectExactText(cell("receipt-" + location, "status"), "POSTED");
 
         open("Stock");

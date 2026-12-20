@@ -3,4 +3,5 @@ target/
 .env
 *.log
 node_modules/
+Thesis_Proposal.pdf
 dist/

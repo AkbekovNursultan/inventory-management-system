@@ -61,7 +61,7 @@ administrator is created by the harness.
 
 ## E2E-02: Manage a product and a storage location
 
-**Test:** `E2E02CatalogAndLocationTest` · **Requirements:** FR-04, FR-05
+**Test:** `E2E02CatalogAndLocationTest` · **Requirements:** FR-04, FR-05, FR-11 (purchase cost)
 
 **Purpose:** an administrator can maintain reference data, and uniqueness rules reach the user.
 
@@ -71,8 +71,9 @@ administrator is created by the harness.
 | 2 | Add a location with the same name | "An active location already uses this name" |
 | 3 | Add a METRE product with a 100 m coil package | Listed with "COIL × 100" |
 | 4 | Add a product with the same SKU | "SKU is already in use" |
-| 5 | Archive the product, then restore it | Status Archived, then Active |
-| 6 | Reload the page and deactivate the location | Location Inactive; product still Active |
+| 5 | Set its cost: 10 CNY at 12, 0.5 kg, cargo 3 USD per kg at 87.5 | Original 120.00, shipping 131.25, total 251.25 KGS |
+| 6 | Archive the product, then restore it | Status Archived, then Active |
+| 7 | Reload the page and deactivate the location | Location Inactive; product still Active |
 
 ## E2E-03: Post a receipt and verify the stock
 
@@ -85,7 +86,7 @@ administrator is created by the harness.
 | 1 | As administrator, create a manager, a location and a product (minimum 50 m, coil of 100 m); sign out | All are listed |
 | 2 | As the manager, save a receipt draft of 2 coils | Status DRAFT; line shows 200 METRE |
 | 3 | Open Stock | Total 0, level Low |
-| 4 | Post the draft | Status POSTED |
+| 4 | Post the draft and confirm | Status POSTED |
 | 5 | Open Stock and search for the SKU | Total 200, 200 at the location, level OK |
 
 ## Continuous integration

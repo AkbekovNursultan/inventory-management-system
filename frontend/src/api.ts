@@ -2,21 +2,28 @@ export type Role = 'ADMIN' | 'MANAGER'
 export type Unit = 'PIECE' | 'METRE'
 
 export interface User { id: string; username: string; role: Role }
-export interface Account extends User { active: boolean }
+export interface Account extends User { active: boolean; createdAt: string }
 export interface Packaging { id: string; code: string; name: string; baseQuantity: number }
 export interface Product {
   id: string; sku: string; name: string; category: string; unit: Unit
   minimumQuantity: number; archived: boolean; packagings: Packaging[]
 }
+export type Currency = 'KGS' | 'USD' | 'CNY'
+export interface ProductCost {
+  productId: string; originalAmount: number; originalCurrency: Currency; originalRate: number
+  massKg: number; freightCoefficient: number; freightCurrency: Currency; freightRate: number
+  originalCostKgs: number; shippingCostKgs: number; totalCostKgs: number
+}
 export interface Location { id: string; name: string; active: boolean }
-export interface ReceiptLine { lineNumber: number; sku: string; quantity: number; baseUnit: string }
+export interface ReceiptLine { lineNumber: number; sku: string; quantity: number; baseUnit: Unit }
 export interface Receipt {
   id: string; status: 'DRAFT' | 'POSTED'; locationName: string
-  createdById: string; createdByUsername: string; lines: ReceiptLine[]
+  createdById: string; createdByUsername: string; createdAt: string; lines: ReceiptLine[]
 }
 export interface Stock {
-  productId: string; sku: string; name: string; unit: Unit; totalQuantity: number
-  belowMinimum: boolean; locations: { locationId: string; locationName: string; quantity: number }[]
+  productId: string; sku: string; name: string; category: string; unit: Unit
+  totalQuantity: number; belowMinimum: boolean; suggestedOrderQuantity: number
+  locations: { locationId: string; locationName: string; quantity: number }[]
 }
 
 export class ApiError extends Error {
@@ -38,12 +45,17 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
 
   const response = await fetch(`/api/v1${path}`, {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.')
   })
   const text = await response.text()
   const data = text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : undefined
   if (!response.ok) {
     if (response.status === 401 && path !== '/auth/login') onSessionLost()
-    throw new ApiError(response.status, data?.detail ?? data?.error ?? `Request failed (${response.status})`)
+    const fallback = response.status >= 500
+      ? `The server could not complete the request (${response.status}). Try again.`
+      : `Request failed (${response.status})`
+    throw new ApiError(response.status, data?.detail ?? data?.error ?? fallback)
   }
   return data as T
 }
